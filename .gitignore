@@ -1,0 +1,48 @@
+# macOS
+.DS_Store
+
+# Secrets / local config — never commit
+.mcp.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+keypair*.json
+id*.json
+
+# Claude / editor local state
+.claude/settings.local.json
+.idea/
+.vscode/
+
+# Solana / Anchor
+target/
+.anchor/
+test-ledger/
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Foundry / EVM
+out/
+cache/
+broadcast/*/dry-run/
+broadcast/**/run-latest.json
+forge-cache/
+lib/forge-std
+lib/openzeppelin-contracts*
+
+# Rust
+**/*.rs.bk
+Cargo.lock.bak
+
+# OS / misc
+*.log
+*.swp
+*.swo
+coverage/
+lcov.info
+
+yarn.lock
+

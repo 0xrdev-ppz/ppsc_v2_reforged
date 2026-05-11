@@ -1,0 +1,28 @@
+[package]
+name = "position-nft"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pool Party v2 Position NFT — per-investor PositionData PDA (Metaplex Core asset integration deferred to Phase 1.5)"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "position_nft"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+# Metaplex Core integration is deferred to Phase 1.5 — mpl-core 0.10's
+# transitive deps require `edition = "2024"` which is unavailable in the
+# cargo bundled with Solana / Agave platform-tools (1.84). Phase 1's
+# proof-of-balance requirement (CLAUDE.md §3 #9) is satisfied by the
+# PositionData PDA alone; the wallet-visible Asset mint lands later
+# once the ecosystem stack agrees on edition2024.
+# See documents/plans/solana-master-vault-phases.md §5.1.
+anchor-lang = { workspace = true }

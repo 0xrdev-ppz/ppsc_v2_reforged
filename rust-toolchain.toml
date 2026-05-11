@@ -1,0 +1,8 @@
+[toolchain]
+# Solana 2.x crates pulled in transitively by anchor-lang 0.31.1 use
+# `edition = "2024"`, which was stabilized in Rust 1.85.0. Pin to that
+# floor; anything newer is fine. Bumping this requires a corresponding
+# bump in .github/workflows/ci.yml and packages/solana/README.md.
+channel = "1.85.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

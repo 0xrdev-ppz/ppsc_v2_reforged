@@ -1,0 +1,21 @@
+[package]
+name = "shares"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pool Party v2 Shares Manager — pure-math share accounting"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "shares"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = { workspace = true }

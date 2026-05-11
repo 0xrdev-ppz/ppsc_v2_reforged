@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = [
+    "programs/*",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Pool Party"]
+license = "BUSL-1.1"
+repository = "https://github.com/pool-party/pp-smartcontract-v2"
+
+[workspace.dependencies]
+# Pinned to 0.30.1 (not 0.31.x) because Anchor 0.31 pulls transitive
+# Solana 2.x crypto crates that require `edition = "2024"`, stabilized in
+# Rust 1.85. Solana / Agave platform-tools (the cargo `anchor build`
+# actually invokes for SBF compilation) is still on cargo 1.84 as of
+# Agave 2.3.0 — pre-edition2024. Anchor 0.30.x uses Solana 1.x deps
+# consistently and builds cleanly against current platform-tools.
+# Revisit once Anza ships platform-tools with Rust >= 1.85.
+anchor-lang = "0.30.1"
+anchor-spl = "0.30.1"
+
+[profile.release]
+overflow-checks = true
+lto = "fat"
+codegen-units = 1
+
+[profile.release.build-override]
+opt-level = 3
+incremental = false
+codegen-units = 1
