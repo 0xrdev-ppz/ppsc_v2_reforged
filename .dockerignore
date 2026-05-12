@@ -1,0 +1,14 @@
+# Build context exclusions for Dockerfile.build.
+# Keep the build context small so `docker build` doesn't ship hundreds of
+# MB of generated artifacts to the daemon.
+
+target/
+.anchor/
+test-ledger/
+node_modules/
+*.log
+.DS_Store
+
+# We DO want the source code, Cargo.toml/lock, Anchor.toml, package.json,
+# tsconfig.json, rust-toolchain.toml, and the programs/ + tests/ + scripts/
+# directories. Everything else is opt-out above.

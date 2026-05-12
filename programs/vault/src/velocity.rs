@@ -16,6 +16,9 @@
 //! v0. **OPEN (plan §7 follow-up):** revisit once a 24h withdrawal history
 //! per user becomes useful for the anomaly engine.
 
+// Selective imports — see rolling_window.rs for why we avoid prelude::*.
+use anchor_lang::prelude::{borsh, AnchorDeserialize, AnchorSerialize, InitSpace};
+
 use crate::errors::VaultError;
 
 /// Velocity-window length in seconds — 1 hour per spec §6.2.
@@ -26,15 +29,7 @@ pub const VELOCITY_MAX_BPS: u16 = 5_000; // 50%
 
 /// Per-(vault, user) tumbling-window state. Lives in its own PDA, written
 /// only by the Vault program. Small (24 bytes payload), cheap rent.
-#[derive(
-    anchor_lang::AnchorSerialize,
-    anchor_lang::AnchorDeserialize,
-    anchor_lang::InitSpace,
-    Clone,
-    Copy,
-    Debug,
-    Default,
-)]
+#[derive(AnchorSerialize, AnchorDeserialize, InitSpace, Clone, Copy, Debug, Default)]
 pub struct VelocityState {
     /// Unix timestamp when the current 1h tumbling window started.
     pub window_start: i64,
@@ -64,8 +59,12 @@ impl VelocityState {
         if proposed == 0 {
             return Err(VaultError::ZeroWithdraw);
         }
-        // Tumble the window if expired.
-        if now.saturating_sub(self.window_start) >= VELOCITY_WINDOW_SECONDS {
+        // Tumble the window if expired, OR initialize on first call
+        // (window_start == 0 is the fresh-state sentinel — a Solana
+        // timestamp can never be 0 in practice, so this is unambiguous).
+        if self.window_start == 0
+            || now.saturating_sub(self.window_start) >= VELOCITY_WINDOW_SECONDS
+        {
             self.window_start = now;
             self.amount_in_window = 0;
         }

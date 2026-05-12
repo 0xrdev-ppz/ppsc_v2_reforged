@@ -32,7 +32,7 @@ pub use state::*;
 // Placeholder program ID. Run `anchor build && anchor keys sync` once after
 // cloning to populate the real keypair-derived ID; this string is the Anchor
 // template default and is overwritten by `keys sync`.
-declare_id!("Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS");
+declare_id!("C3Ump8dHQViSL6fPajFK7ARXF9MYTx7mAfsTFc2B98uN");
 
 #[program]
 pub mod mandate {

@@ -48,7 +48,7 @@ pub use state::*;
 // Placeholder program ID. Run `anchor build && anchor keys sync` once after
 // cloning to populate the real keypair-derived ID; this string is taken from
 // an Anchor example and is overwritten by `keys sync`.
-declare_id!("Hnn5HQAfH5XCu6gqJyrkuQpgYY5sNbiBzKgXNJg5jZjU");
+declare_id!("EaYTFQfiyFcGYVCPthfyhHUYZrvUAncmKPyTdYYew2Xu");
 
 #[program]
 pub mod position_nft {

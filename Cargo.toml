@@ -9,7 +9,7 @@ version = "0.1.0"
 edition = "2021"
 authors = ["Pool Party"]
 license = "BUSL-1.1"
-repository = "https://github.com/pool-party/pp-smartcontract-v2"
+repository = "https://github.com/pool-party/pp-scv2-pub"
 
 [workspace.dependencies]
 # Pinned to 0.30.1 (not 0.31.x) because Anchor 0.31 pulls transitive
@@ -21,6 +21,53 @@ repository = "https://github.com/pool-party/pp-smartcontract-v2"
 # Revisit once Anza ships platform-tools with Rust >= 1.85.
 anchor-lang = "0.30.1"
 anchor-spl = "0.30.1"
+
+# ---------------------------------------------------------------
+# RustCrypto chain — pinned to pre-edition2024 (0.1-line) versions.
+# ---------------------------------------------------------------
+#
+# These crates are pulled transitively by anchor-spl → solana-program →
+# spl-token. Cargo by default picks the *newest* semver-compatible version
+# of each transitive dep. The 0.2-line of crypto-common / digest /
+# block-buffer / hybrid-array declares `edition = "2024"` + `rust-version
+# = "1.85"`, which platform-tools cargo (1.84) cannot parse.
+#
+# Pinning to the 0.1-line:
+#   - is what Anchor 0.30.1 was developed and tested against.
+#   - has ~5 years of production usage across the Rust ecosystem.
+#   - has no known CVEs.
+#   - is source-compatible with the 0.2-line (the 0.2 bump was a
+#     structural change — wiring crypto-common to hybrid-array internally
+#     — not an API change for consumers).
+#
+# Drop these pins once Anza ships platform-tools with Rust >= 1.85
+# (see documents/known-issues.md §1).
+crypto-common = "=0.1.7"
+digest = "=0.10.7"
+block-buffer = "=0.10.4"
+# `blake3` is the gateway crate: solana-program 1.18.x specifies
+# `blake3 = "1.5"` (caret), and cargo greedily resolved to 1.8.5 which
+# requires digest 0.11 → crypto-common 0.2 (the edition2024 chain).
+# Pin to 1.5.5 to keep the dep tree on digest 0.10.
+blake3 = "=1.5.5"
+# `hashbrown 0.17` requires edition2024. It's pulled by `indexmap 2.14`
+# which is pulled by `toml_edit 0.25` (a build-time dep of `borsh-derive`).
+# Pinning indexmap to 2.7.1 (last pre-edition2024 release in the 2.x line)
+# pulls the older hashbrown 0.15 line and breaks the chain.
+indexmap = "=2.7.1"
+hashbrown = "=0.15.2"
+# `toml_parser 1.1` and `toml_edit 0.23` declare edition2024. They're pulled
+# by `proc-macro-crate 3.4.0` (a build-time dep of `borsh-derive`). Pinning
+# proc-macro-crate to 3.2.0 (pre-edition2024 wave) reverts the whole
+# toml_edit chain.
+proc-macro-crate = "=3.2.0"
+toml_edit = "=0.22.22"
+# `unicode-segmentation 1.13` requires rustc 1.85. Pin to 1.12 (MSRV 1.32).
+unicode-segmentation = "=1.12.0"
+# anchor-syn 0.30.1 calls `proc_macro2::Span::call_site().source_file()` which
+# was removed from proc-macro2 in later versions. Pin to 1.0.94 (last version
+# with `source_file()` available without nightly-only features).
+proc-macro2 = "=1.0.86"
 
 [profile.release]
 overflow-checks = true

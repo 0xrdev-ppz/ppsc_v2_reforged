@@ -9,7 +9,12 @@
 *.pem
 *.key
 keypair*.json
+*keypair*.json
+*-keypair.json
 id*.json
+wallet*.json
+*-wallet.json
+pool-config.json
 
 # Claude / editor local state
 .claude/settings.local.json

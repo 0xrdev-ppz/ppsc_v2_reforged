@@ -10,17 +10,24 @@
 //! [`QUEUE_CAPACITY`] = 64. With 64 entries × ~48 bytes each ≈ 3KB account.
 //! Sized for typical pool activity; tune once we have real devnet data.
 
-use anchor_lang::prelude::Pubkey;
+// Selective imports — see rolling_window.rs for why we avoid prelude::*.
+use anchor_lang::prelude::{borsh, AnchorDeserialize, AnchorSerialize, InitSpace, Pubkey};
 
 use crate::errors::VaultError;
 
 /// Maximum number of pending withdrawals.
-pub const QUEUE_CAPACITY: usize = 64;
+///
+/// Sized for SBF's 4096-byte per-function stack limit. At 16 entries × 48
+/// bytes = 768 bytes for the `entries` array, the Vault's `withdraw_to`
+/// and `process_queue` handlers fit under the SBF stack budget. Back-
+/// pressure kicks in at 16 pending withdrawals — tune up via account
+/// migration if devnet activity shows we need it.
+pub const QUEUE_CAPACITY: usize = 16;
 
 #[derive(
-    anchor_lang::AnchorSerialize,
-    anchor_lang::AnchorDeserialize,
-    anchor_lang::InitSpace,
+    AnchorSerialize,
+    AnchorDeserialize,
+    InitSpace,
     Clone,
     Copy,
     PartialEq,
@@ -34,14 +41,7 @@ pub struct QueueEntry {
     pub queued_at: i64,
 }
 
-#[derive(
-    anchor_lang::AnchorSerialize,
-    anchor_lang::AnchorDeserialize,
-    anchor_lang::InitSpace,
-    Clone,
-    Copy,
-    Debug,
-)]
+#[derive(AnchorSerialize, AnchorDeserialize, InitSpace, Clone, Copy, Debug)]
 pub struct WithdrawalQueue {
     pub entries: [QueueEntry; QUEUE_CAPACITY],
     /// Index of the next slot to read from (front of queue).

@@ -1,28 +1,23 @@
 [toolchain]
-# Anchor 0.30.1: see workspace Cargo.toml for the reason we're not on 0.31.x.
-# (TL;DR: 0.31 pulls Solana 2.x crypto crates needing edition2024 / Rust 1.85,
-# but Agave platform-tools cargo is still 1.84.) Bump once platform-tools
-# catches up.
 anchor_version = "0.30.1"
-# No solana_version pin: Anchor 0.30 programs run on any Solana 1.18+ runtime,
-# and the user's installed CLI (currently 2.3.0) is backwards-compatible.
 
 [features]
 resolution = true
 skip-lint = false
 
-# Placeholder program IDs — match the `declare_id!` in each program's lib.rs.
-# After cloning, run `anchor build && anchor keys sync` to populate real
-# keypair-derived IDs in both source and this file.
-[programs.localnet]
-mandate = "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS"
-shares = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin"
-position_nft = "Hnn5HQAfH5XCu6gqJyrkuQpgYY5sNbiBzKgXNJg5jZjU"
-
 [programs.devnet]
-mandate = "Fg6PaFpoGXkYsidMpWTK6W2BeZ7FEfcYkg476zPFsLnS"
-shares = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin"
-position_nft = "Hnn5HQAfH5XCu6gqJyrkuQpgYY5sNbiBzKgXNJg5jZjU"
+mandate = "C3Ump8dHQViSL6fPajFK7ARXF9MYTx7mAfsTFc2B98uN"
+mock_yield_adapter = "GphdojNR9tGC9e71VTBNTNXw8HLL4nqkhfeRrczuWuzb"
+position_nft = "EaYTFQfiyFcGYVCPthfyhHUYZrvUAncmKPyTdYYew2Xu"
+shares = "8HX6hAGcaYZbqTFDXRjQtpA1abkVigsZ4EF75v8WEJGV"
+vault = "7gg9rFKhmbSirtwZqz8LtYvfMiZdMHsW7cnttPzhRRrc"
+
+[programs.localnet]
+mandate = "C3Ump8dHQViSL6fPajFK7ARXF9MYTx7mAfsTFc2B98uN"
+mock_yield_adapter = "Stake11111111111111111111111111111111111111"
+position_nft = "EaYTFQfiyFcGYVCPthfyhHUYZrvUAncmKPyTdYYew2Xu"
+shares = "8HX6hAGcaYZbqTFDXRjQtpA1abkVigsZ4EF75v8WEJGV"
+vault = "7gg9rFKhmbSirtwZqz8LtYvfMiZdMHsW7cnttPzhRRrc"
 
 [registry]
 url = "https://api.apr.dev"
@@ -34,16 +29,16 @@ wallet = "~/.config/solana/id.json"
 [scripts]
 test = "yarn run ts-mocha -p ./tsconfig.json -t 1000000 tests/**/*.ts"
 
+[test]
+startup_wait = 5000
+shutdown_wait = 2000
+upgradeable = false
+
 [test.validator]
+bind_address = "0.0.0.0"
 url = "https://api.devnet.solana.com"
+ledger = ".anchor/test-ledger"
+rpc_port = 8899
 
 [[test.validator.clone]]
-# Pyth oracle program — clone from devnet for local testing
 address = "FsJ3A3u2vn5cTVofAjvy6y5kwABJAqYWpe4975bi2epH"
-
-# Metaplex Core program clone removed in Phase 1: mpl-core CPI is deferred
-# to Phase 1.5 (see programs/position-nft/src/core_asset.rs). Re-add when
-# that integration lands:
-#
-# [[test.validator.clone]]
-# address = "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"

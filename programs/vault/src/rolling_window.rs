@@ -19,20 +19,33 @@
 //! memory, O(1) insert, O(n) sum-in-window (n ≤ 256, fits well under per-ix
 //! CU budget).
 
+// Selective imports: bring in the derive macros and the `borsh` module
+// they expand against, but NOT `Result` — anchor's prelude::Result is a
+// single-arg alias `Result<T> = core::result::Result<T, Error>`, which
+// would conflict with our `Result<T, VaultError>` signatures.
+use anchor_lang::prelude::{borsh, AnchorDeserialize, AnchorSerialize, InitSpace};
+
 use crate::errors::VaultError;
 
 /// Window length in seconds — 24h per `documents/smart-contracts.md` §6.2.
 pub const WINDOW_SECONDS: i64 = 24 * 60 * 60;
 
 /// Ring buffer capacity. See module docs for rationale.
-pub const WINDOW_CAPACITY: usize = 256;
+///
+/// Sized for SBF's 4096-byte per-function stack limit. At 64 entries × 16
+/// bytes = 1024 bytes for the `entries` array, plus the rest of the Vault
+/// + Window account state, we fit under the limit. 64 entries / 24h still
+/// supports ~2.5 withdrawals per hour before history overwrites — adequate
+/// for the rate-limit check since older entries fall out of the window
+/// anyway. Tune up if devnet activity shows we need it.
+pub const WINDOW_CAPACITY: usize = 64;
 
 /// One withdrawal record. The timestamp is what makes it expire from the
 /// rolling window after `WINDOW_SECONDS`.
 #[derive(
-    anchor_lang::AnchorSerialize,
-    anchor_lang::AnchorDeserialize,
-    anchor_lang::InitSpace,
+    AnchorSerialize,
+    AnchorDeserialize,
+    InitSpace,
     Clone,
     Copy,
     PartialEq,
@@ -47,14 +60,7 @@ pub struct WindowEntry {
 
 /// Pure-math rolling window. `head` points to the next slot to write.
 /// `count` saturates at `WINDOW_CAPACITY`.
-#[derive(
-    anchor_lang::AnchorSerialize,
-    anchor_lang::AnchorDeserialize,
-    anchor_lang::InitSpace,
-    Clone,
-    Copy,
-    Debug,
-)]
+#[derive(AnchorSerialize, AnchorDeserialize, InitSpace, Clone, Copy, Debug)]
 pub struct RollingWindow {
     pub entries: [WindowEntry; WINDOW_CAPACITY],
     pub head: u16,

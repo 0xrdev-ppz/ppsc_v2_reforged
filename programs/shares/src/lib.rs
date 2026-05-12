@@ -33,7 +33,7 @@ pub use state::*;
 // Placeholder program ID. Run `anchor build && anchor keys sync` once after
 // cloning to populate the real keypair-derived ID; this string is taken from
 // an Anchor counter-example tutorial and is overwritten by `keys sync`.
-declare_id!("9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin");
+declare_id!("8HX6hAGcaYZbqTFDXRjQtpA1abkVigsZ4EF75v8WEJGV");
 
 #[program]
 pub mod shares {

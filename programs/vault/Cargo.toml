@@ -20,3 +20,20 @@ idl-build = ["anchor-lang/idl-build"]
 [dependencies]
 anchor-lang = { workspace = true }
 anchor-spl = { workspace = true }
+
+# Activate the workspace-level RustCrypto pins. These crates are not used
+# directly by vault — they're pulled transitively by anchor-spl. Listing
+# them here forces cargo's resolver to honor the workspace.dependencies
+# version constraints (`crypto-common = "=0.1.7"`, etc.) rather than
+# greedily resolving to the 0.2-line which requires edition2024.
+# See workspace Cargo.toml + documents/known-issues.md §1.
+crypto-common = { workspace = true }
+digest = { workspace = true }
+block-buffer = { workspace = true }
+blake3 = { workspace = true }
+indexmap = { workspace = true }
+hashbrown = { workspace = true }
+proc-macro-crate = { workspace = true }
+toml_edit = { workspace = true }
+unicode-segmentation = { workspace = true }
+proc-macro2 = { workspace = true }

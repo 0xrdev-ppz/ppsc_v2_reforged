@@ -1,12 +1,4 @@
-// Anchor's macros expand to `cfg(custom-heap)`, `cfg(custom-panic)`,
-// `cfg(anchor-debug)`, and `cfg(target_os = "solana")`. These are valid on
-// the SBF target but unknown to host rustc, which emits `unexpected_cfgs`
-// warnings during `cargo test`. CI runs clippy with `-D warnings`, so we
-// suppress at the crate root.
 #![allow(unexpected_cfgs)]
-// Anchor 0.30's `#[program]` expansion still calls the deprecated
-// `AccountInfo::realloc`. Until anchor-lang migrates to `resize()`,
-// suppress the crate-wide deprecation warning so CI stays green.
 #![allow(deprecated)]
 
 //! Pool Party v2 — Liquidity Vault program.
@@ -19,34 +11,122 @@
 //! rate-limit window rolls.
 //!
 //! Spec: `documents/smart-contracts.md` §3.4, §6.2.
-//!
-//! This is the math + scaffolding commit. State, account contexts, and
-//! instruction handlers ship in the next commit.
 
 use anchor_lang::prelude::*;
 
 pub mod errors;
+pub mod instructions;
 pub mod queue;
 pub mod rolling_window;
+pub mod state;
 pub mod velocity;
 
 pub use errors::*;
+pub use instructions::*;
 pub use queue::*;
 pub use rolling_window::*;
+pub use state::*;
 pub use velocity::*;
 
-declare_id!("VauLtPubkeyP1aceho1der111111111111111111111");
+declare_id!("7gg9rFKhmbSirtwZqz8LtYvfMiZdMHsW7cnttPzhRRrc");
 
 #[program]
 pub mod vault {
-    // Handlers added in the next commit. Placeholder block keeps Anchor
-    // happy and lets the three math modules ship their TDD-tested logic
-    // independently.
     use super::*;
-    pub fn _noop(_ctx: Context<Noop>) -> Result<()> {
-        Ok(())
+
+    pub fn initialize(
+        ctx: Context<InitializeVault>,
+        pool_id: u64,
+        is_hub: bool,
+        manager: Pubkey,
+        mandate: Pubkey,
+        shares_state: Pubkey,
+    ) -> Result<()> {
+        instructions::initialize::handler(ctx, pool_id, is_hub, manager, mandate, shares_state)
+    }
+
+    /// Second step of pool init — creates the VaultWindow PDA (24h rolling
+    /// rate-limit state). Run after `initialize`. Split out to keep each
+    /// instruction's SBF stack frame under 4 KB.
+    pub fn initialize_window(
+        ctx: Context<InitializeWindow>,
+        pool_id: u64,
+    ) -> Result<()> {
+        instructions::initialize::initialize_window_handler(ctx, pool_id)
+    }
+
+    /// Third step of pool init — creates the VaultQueue PDA (FIFO withdrawal
+    /// queue). Run after `initialize_window`.
+    pub fn initialize_queue(
+        ctx: Context<InitializeQueue>,
+        pool_id: u64,
+    ) -> Result<()> {
+        instructions::initialize::initialize_queue_handler(ctx, pool_id)
+    }
+
+    pub fn initialize_user_velocity(
+        ctx: Context<InitializeUserVelocity>,
+        pool_id: u64,
+    ) -> Result<()> {
+        instructions::initialize_user_velocity::handler(ctx, pool_id)
+    }
+
+    pub fn receive_deposit(
+        ctx: Context<ReceiveDeposit>,
+        pool_id: u64,
+        amount: u64,
+    ) -> Result<()> {
+        instructions::receive_deposit::handler(ctx, pool_id, amount)
+    }
+
+    pub fn approve_manager(
+        ctx: Context<ApproveManager>,
+        pool_id: u64,
+        amount: u64,
+    ) -> Result<()> {
+        instructions::approve_manager::handler(ctx, pool_id, amount)
+    }
+
+    pub fn revoke_approval(ctx: Context<RevokeApproval>, pool_id: u64) -> Result<()> {
+        instructions::revoke_approval::handler(ctx, pool_id)
+    }
+
+    pub fn withdraw_to(
+        ctx: Context<WithdrawTo>,
+        pool_id: u64,
+        amount: u64,
+        tvl: u64,
+        user_balance: u64,
+        rate_limit_bps: u16,
+    ) -> Result<WithdrawDecision> {
+        instructions::withdraw_to::handler(
+            ctx,
+            pool_id,
+            amount,
+            tvl,
+            user_balance,
+            rate_limit_bps,
+        )
+    }
+
+    pub fn process_queue(
+        ctx: Context<ProcessQueue>,
+        pool_id: u64,
+        tvl: u64,
+        rate_limit_bps: u16,
+    ) -> Result<ProcessDecision> {
+        instructions::process_queue::handler(ctx, pool_id, tvl, rate_limit_bps)
+    }
+
+    /// Deploy idle Vault balance to a whitelisted adapter. PoC: manager
+    /// keypair signs; Mandate `allowed_adapters` is enforced off-chain
+    /// pending the Manager program (see
+    /// `documents/plans/mock-adapter-and-roles-frontend.md`).
+    pub fn deploy_to_adapter(
+        ctx: Context<DeployToAdapter>,
+        pool_id: u64,
+        amount: u64,
+    ) -> Result<()> {
+        instructions::deploy_to_adapter::handler(ctx, pool_id, amount)
     }
 }
-
-#[derive(Accounts)]
-pub struct Noop {}
